@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persona Quiz: คุณคือใครในจักรวาลการทำงาน?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex items-center justify-center p-4">
+
+    <div id="app-container" class="bg-white rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden">
+        
+        <div id="screen-start" class="p-8 text-center block">
+            <h1 class="text-3xl font-bold text-indigo-600 mb-4">🚀 Persona Quiz</h1>
+            <p class="text-gray-600 mb-8">ค้นหาตัวตนของคุณในจักรวาลการทำงานจากคำถาม 15 ข้อ</p>
+            <div class="max-w-sm mx-auto">
+                <input type="text" id="username" placeholder="กรอกชื่อของคุณที่นี่..." class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 mb-4 text-center text-lg">
+                <button onclick="startQuiz()" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg hover:bg-indigo-700 transition">เริ่มทำแบบทดสอบ</button>
+            </div>
+            <button onclick="showDashboard()" class="mt-6 text-sm text-gray-500 hover:text-indigo-600 underline">ดู Dashboard สรุปผลรวม</button>
+        </div>
+
+        <div id="screen-quiz" class="p-8 hidden">
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-500 mb-2">
+                    <span id="progress-text">ข้อ 1 / 15</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <h2 id="question-text" class="text-xl font-bold mb-6 text-gray-800 min-h-[4rem]">คำถาม?</h2>
+            
+            <div id="options-container" class="space-y-3 mb-8">
+                </div>
+
+            <div class="flex justify-between">
+                <button onclick="prevQuestion()" id="btn-prev" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 hidden">ย้อนกลับ</button>
+                <div class="flex-grow"></div>
+                <button onclick="nextQuestion()" id="btn-next" class="px-6 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 opacity-50 cursor-not-allowed" disabled>ถัดไป</button>
+            </div>
+        </div>
+
+        <div id="screen-result" class="p-8 text-center hidden">
+            <h2 class="text-2xl font-bold mb-2">ยินดีด้วยคุณ <span id="res-name" class="text-indigo-600"></span>!</h2>
+            <p class="text-gray-600 mb-6">นี่คือตัวตนของคุณในทีม:</p>
+            
+            <div id="persona-card" class="rounded-xl p-8 mb-8 border-2 transition-all">
+                <div class="text-6xl mb-4"><span id="res-animal"></span> <span id="res-planet"></span></div>
+                <h3 id="res-title" class="text-3xl font-black mb-2">The Persona</h3>
+                <p id="res-desc" class="text-lg"></p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="resetApp()" class="px-6 py-3 bg-gray-200 text-gray-800 font-bold rounded-lg hover:bg-gray-300">กลับหน้าแรก</button>
+                <button onclick="showDashboard()" class="px-6 py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700">ดู Dashboard ของทีม</button>
+            </div>
+        </div>
+
+        <div id="screen-dashboard" class="p-8 hidden">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">📊 Team Dashboard</h2>
+                <button onclick="resetApp()" class="text-sm text-gray-500 hover:text-gray-800 bg-gray-100 px-3 py-1 rounded">กลับหน้าแรก</button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="bg-green-50 border border-green-200 p-4 rounded-xl text-center">
+                    <div class="text-2xl">🐕</div>
+                    <div class="text-xs font-bold text-green-700 mt-1">The Rock</div>
+                    <div id="count-A" class="text-xl font-black text-green-900">0</div>
+                </div>
+                <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-xl text-center">
+                    <div class="text-2xl">🐬</div>
+                    <div class="text-xs font-bold text-yellow-700 mt-1">The Voice</div>
+                    <div id="count-B" class="text-xl font-black text-yellow-900">0</div>
+                </div>
+                <div class="bg-gray-100 border border-gray-300 p-4 rounded-xl text-center">
+                    <div class="text-2xl">🦫</div>
+                    <div class="text-xs font-bold text-gray-600 mt-1">The Dream Maker</div>
+                    <div id="count-C" class="text-xl font-black text-gray-800">0</div>
+                </div>
+                <div class="bg-purple-50 border border-purple-200 p-4 rounded-xl text-center">
+                    <div class="text-2xl">🦉</div>
+                    <div class="text-xs font-bold text-purple-700 mt-1">The Thinker</div>
+                    <div id="count-D" class="text-xl font-black text-purple-900">0</div>
+                </div>
+            </div>
+
+            <div class="w-full h-64 mb-8">
+                <canvas id="personaChart"></canvas>
+            </div>
+
+            <div class="flex justify-between border-t pt-6">
+                <button onclick="clearData()" class="text-red-500 text-sm hover:underline">🗑️ ลบข้อมูลทั้งหมด</button>
+                <button onclick="exportCSV()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 font-bold">📥 Export CSV</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. Data Setup
+        const questions = [
+            { q: "1. เมื่อทีมได้รับโจทย์งานใหม่ที่ท้าทาย สิ่งแรกที่คุณทำคือ?", a: "คุยกับทีม ให้กำลังใจ และเช็กความพร้อมทางใจ", b: "ระดมสมอง โยนไอเดียล้ำๆ พรีเซนต์แนวทางสนุกๆ", c: "แจกแจงงาน วาง Timeline และสวมวิญญาณลงมือทำ", d: "ขอเวลาศึกษาข้อมูล หา Research วิเคราะห์ก่อนเริ่ม" },
+            { q: "2. ในการประชุมทีม คุณมักสวมบทบาทไหน?", a: "ประสานรอยร้าว รับฟัง สร้างบรรยากาศที่ดี", b: "เปิดประเด็น เสนอไอเดียใหม่ ชวนคนคล้อยตาม", c: "สรุป Action Plan ว่าใครต้องทำอะไร คอยจี้งาน", d: "ตั้งคำถามจี้จุด จับผิดความเสี่ยงด้วยข้อมูล" },
+            { q: "3. บรรยากาศการทำงานแบบไหนที่คุณแฮปปี้สุด?", a: "สนิทกันเหมือนครอบครัว ช่วยเหลือกัน", b: "มีอิสระแชร์ไอเดีย ทำสิ่งแปลกใหม่ ท้าทาย", c: "ทุกคนทำหน้าที่เต็มที่ งานเนี้ยบตรงเวลา", d: "ระบบชัดเจน มีข้อมูลซัพพอร์ต ตัดสินด้วยเหตุผล" },
+            { q: "4. เมื่อเกิดความขัดแย้งในทีม คุณรับมืออย่างไร?", a: "ไกล่เกลี่ย รับฟังความรู้สึกทั้งสองฝ่าย", b: "ชวนคุยเรื่องใหม่ เสนอทางเลือกที่ 3 ให้น่าสนใจ", c: "เอาเนื้องานเป็นหลัก ดูว่าทำไงให้งานเดินต่อได้", d: "เอา Facts มากางดูว่าปัญหาเกิดจากไหน แก้ตามตรรกะ" },
+            { q: "5. คำชมแบบไหนที่ทำให้คุณฟินที่สุด?", a: "ดีใจที่มีเธอ เธอคือที่ยึดเหนี่ยวของทีม", b: "ไอเดียเจ๋งมาก ใครๆ ก็อยากทำตามเวลาเธอพูด", c: "งานเนี้ยบระดับเทพ พึ่งพาได้เสมอ", d: "วิเคราะห์เฉียบขาด แผนรอบคอบไม่มีช่องโหว่" },
+            { q: "6. สไตล์การจัดการ To-do list ของคุณเป็นอย่างไร?", a: "ดูว่าใครต้องการความช่วยเหลือ แล้วซัพพอร์ตไปด้วย", b: "ทำอันที่น่าสนุกและได้ใช้ความสร้างสรรค์ก่อน", c: "ลุยทำตามลิสต์อย่างบ้าคลั่ง อดทนทำจนครบ", d: "จัดลำดับตาม Impact คำนวณเวลาล่วงหน้า" },
+            { q: "7. เปรียบเป็นชิ้นส่วนรถยนต์ คุณคือส่วนไหน?", a: "พวงมาลัย/ช่วงล่าง - คุมทิศทาง ซับแรงกระแทก", b: "แตร/ไฟหน้า - ส่งสัญญาณ บอกทางให้ตื่นเต้น", c: "เครื่องยนต์/ล้อ - ขับเคลื่อน แบกน้ำหนัก ลุยไปข้างหน้า", d: "กล่อง ECU - ประมวลผล วิเคราะห์สภาพรถ" },
+            { q: "8. งานต้องส่งอีก 2 ชม. แต่เจอข้อผิดพลาดใหญ่ คุณจะทำไง?", a: "ปลอบใจทีมไม่ให้แพนิก ช่วยกันแก้ทีละนิด", b: "คิดวิธีแก้พลิกแพลง อาสาไปเคลียร์กับลูกค้าเอง", c: "กัดฟันสวมวิญญาณ The แบก นั่งแก้งานให้เร็วและเนี้ยบ", d: "หาสาเหตุ Root Cause ทันที แก้จุดที่กระทบน้อยสุด" },
+            { q: "9. กิจกรรมหลังเลิกงานที่โปรดปรานที่สุด?", a: "นั่งล้อมวงหมูกระทะ ชาบู คุยกระชับมิตร", b: "คาราโอเกะ ปาร์ตี้ กิจกรรมปลดปล่อยพลัง", c: "พักผ่อนเงียบๆ หรือกินของอร่อยให้รางวัลตัวเอง", d: "เล่นบอร์ดเกมวางแผนกลยุทธ์ บลัฟด้วยเหตุผล" },
+            { q: "10. คุณจะอึดอัดมากที่สุดในสถานการณ์ไหน?", a: "ทีมจ้องจับผิด แก่งแย่งชิงดีกันเอง", b: "ทำงานในกรอบเดิมๆ ห้ามเสนออะไรใหม่", c: "งานคาราคาซัง ดีแต่พูดไม่มีใครลงมือทำจริง", d: "ต้องตัดสินใจเรื่องสำคัญโดยไม่มีข้อมูล เดาล้วนๆ" },
+            { q: "11. เวลาเสนอไอเดียแล้วมีคนแย้ง คุณทำอย่างไร?", a: "รับฟัง หาจุดร่วมที่ทุกคนสบายใจ", b: "ใช้ทักษะพูดโน้มน้าว ยกตัวอย่างให้เขาอิน", c: "โฟกัสว่ากระทบ Timeline ไหม ถ้าไม่กระทบก็ปรับตาม", d: "เอาสถิติ ตัวเลข มาโต้แย้งอย่างเป็นระบบ" },
+            { q: "12. ทัศนคติต่อ 'ความล้มเหลว' ของคุณคืออะไร?", a: "โอกาสดีที่ทีมจะได้รักและสามัคคีกันมากขึ้น", b: "จุดเริ่มต้นคิดไอเดียใหม่ที่ฉีกจากกรอบเดิม", c: "เรื่องเจ็บปวด แต่พร้อมอดทนแบกรับแล้วเริ่มใหม่", d: "เป็น Data ชั้นเยี่ยมต้องนำมา Post-mortem" },
+            { q: "13. เพื่อนมักเดินมาขอความช่วยเหลือเรื่องอะไร?", a: "ระบายความทุกข์ใจ หาคนรับฟังฮีลใจ", b: "ช่วยคิดไอเดีย คอนเซปต์งาน ตรวจสคริปต์", c: "ช่วยปั่นงาน แก้ปัญหาหน้างานที่กำลังพัง", d: "วิเคราะห์ตัวเลข วางแผน ตัดสินใจเรื่องยาก" },
+            { q: "14. Superpower ของคุณคืออะไร?", a: "Empathy (เห็นอกเห็นใจ หลอมรวมใจคน)", b: "Charisma & Creativity (เสน่ห์ ความคิดสร้างสรรค์)", c: "Grit & Execution (ทรหด ลงมือทำจนสำเร็จ)", d: "Analytical Mind (สมองนักวิเคราะห์ มองทะลุปรุโปร่ง)" },
+            { q: "15. เป้าหมายสูงสุดในการทำโปรเจกต์คือ?", a: "ทีมเติบโตไปด้วยกันอย่างมีความสุข", b: "สร้าง Impact นวัตกรรมใหม่ เป็นที่จดจำ", c: "ส่งมอบงานสมบูรณ์แบบ ไร้ที่ติ เสร็จตามเป้า", d: "สร้างระบบที่มีประสิทธิภาพ แม่นยำ วัดผลได้" }
+        ];
+
+        const personaData = {
+            A: { name: "The Rock", animal: "🐕", planet: "🌍", color: "bg-green-100 text-green-800 border-green-500", desc: "ผู้เป็นที่รัก ที่ยึดเหนี่ยวจิตใจของทีม ชอบความเป็นอันหนึ่งอันเดียวกัน ทำงานเป็นทีม" },
+            B: { name: "The Voice", animal: "🐬", planet: "☀️", color: "bg-yellow-100 text-yellow-800 border-yellow-500", desc: "เพื่อนร่วมทีมที่มีไอเดียใหม่ๆ โลดแล่นตลอด เวลานำเสนออะไรก็เข้าหู อยากทำตาม" },
+            C: { name: "The Dream Maker", animal: "🦫", planet: "🪐", color: "bg-gray-200 text-gray-800 border-gray-500", desc: "ตัวแม่งานละเอียด งานเสร็จ นักอดทน The แบกระดับตำนาน เรื่องงานไว้ใจได้" },
+            D: { name: "The Thinker", animal: "🦉", planet: "🌕", color: "bg-purple-100 text-purple-800 border-purple-500", desc: "นักคิด นักวิเคราะห์ ของทีม มีความเป็นเหตุเป็นผลสูง ตัวพ่อนักวิเคราะห์ data" }
+        };
+
+        // 2. State Variables
+        let currentUser = "";
+        let currentQIndex = 0;
+        let answers = {};
+        let chartInstance = null;
+
+        // 3. UI Flow Functions
+        function hideAll() {
+            ['screen-start', 'screen-quiz', 'screen-result', 'screen-dashboard'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('username').value.trim();
+            if(!nameInput) {
+                alert("กรุณากรอกชื่อก่อนเริ่มทำแบบทดสอบครับ");
+                return;
+            }
+            currentUser = nameInput;
+            currentQIndex = 0;
+            answers = {};
+            hideAll();
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qData = questions[currentQIndex];
+            document.getElementById('question-text').innerText = qData.q;
+            document.getElementById('progress-text').innerText = `ข้อ ${currentQIndex + 1} / ${questions.length}`;
+            document.getElementById('progress-percent').innerText = `${Math.round(((currentQIndex)/questions.length)*100)}%`;
+            document.getElementById('progress-bar').style.width = `${((currentQIndex)/questions.length)*100}%`;
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            // Map options to letters
+            const opts = [
+                { id: 'A', text: qData.a },
+                { id: 'B', text: qData.b },
+                { id: 'C', text: qData.c },
+                { id: 'D', text: qData.d }
+            ];
+
+            opts.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left p-4 rounded-xl border-2 transition-all ${answers[currentQIndex] === opt.id ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-gray-200 hover:border-indigo-300 hover:bg-gray-50'}`;
+                btn.innerText = opt.text;
+                btn.onclick = () => selectAnswer(opt.id);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Update Navigation
+            document.getElementById('btn-prev').classList.toggle('hidden', currentQIndex === 0);
+            
+            const nextBtn = document.getElementById('btn-next');
+            if(answers[currentQIndex]) {
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                nextBtn.innerText = currentQIndex === questions.length - 1 ? "ดูผลลัพธ์" : "ถัดไป";
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                nextBtn.innerText = "ถัดไป";
+            }
+        }
+
+        function selectAnswer(optId) {
+            answers[currentQIndex] = optId;
+            renderQuestion(); // Re-render to highlight selection
+            
+            // Auto advance after small delay (UX improvement)
+            setTimeout(() => {
+                if(currentQIndex < questions.length - 1) {
+                    nextQuestion();
+                }
+            }, 300);
+        }
+
+        function nextQuestion() {
+            if(currentQIndex < questions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                calculateResult();
+            }
+        }
+
+        function prevQuestion() {
+            if(currentQIndex > 0) {
+                currentQIndex--;
+                renderQuestion();
+            }
+        }
+
+        // 4. Logic & Storage
+        function calculateResult() {
+            let counts = { A: 0, B: 0, C: 0, D: 0 };
+            for(let i in answers) { counts[answers[i]]++; }
+            
+            let maxCount = -1;
+            let resultType = "A";
+            let tie = false;
+
+            for(let type in counts) {
+                if(counts[type] > maxCount) {
+                    maxCount = counts[type];
+                    resultType = type;
+                    tie = false;
+                } else if(counts[type] === maxCount) {
+                    tie = true;
+                }
+            }
+
+            const finalPersona = tie ? "Hybrid" : resultType;
+            saveData(counts, finalPersona);
+            showResult(finalPersona, counts);
+        }
+
+        function saveData(counts, finalPersona) {
+            let db = JSON.parse(localStorage.getItem('personaQuizDB') || '[]');
+            db.push({
+                name: currentUser,
+                date: new Date().toISOString(),
+                scores: counts,
+                persona: finalPersona
+            });
+            localStorage.setItem('personaQuizDB', JSON.stringify(db));
+        }
+
+        function showResult(typeId, counts) {
+            hideAll();
+            document.getElementById('screen-result').classList.remove('hidden');
+            document.getElementById('res-name').innerText = currentUser;
+
+            const card = document.getElementById('persona-card');
+            // Remove old colors
+            card.className = "rounded-xl p-8 mb-8 border-4 transition-all"; 
+
+            if(typeId === "Hybrid") {
+                document.getElementById('res-animal').innerText = "🧬";
+                document.getElementById('res-planet').innerText = "🌌";
+                document.getElementById('res-title').innerText = "Hybrid Persona (ไทป์ผสม)";
+                document.getElementById('res-desc').innerText = "คุณมีความยืดหยุ่นสูงมาก สามารถสวมบทบาทได้หลากหลายตามสถานการณ์ เป็นคนที่ปรับตัวเก่งและรักษาสมดุลให้ทีมได้ดีเยี่ยม";
+                card.classList.add('bg-gradient-to-r', 'from-indigo-100', 'to-purple-100', 'border-indigo-300');
+            } else {
+                const p = personaData[typeId];
+                document.getElementById('res-animal').innerText = p.animal;
+                document.getElementById('res-planet').innerText = p.planet;
+                document.getElementById('res-title').innerText = p.name;
+                document.getElementById('res-desc').innerText = p.desc;
+                
+                const colorClasses = p.color.split(' ');
+                colorClasses.forEach(c => card.classList.add(c));
+            }
+        }
+
+        // 5. Dashboard & CSV Export
+        function showDashboard() {
+            hideAll();
+            document.getElementById('screen-dashboard').classList.remove('hidden');
+            
+            const db = JSON.parse(localStorage.getItem('personaQuizDB') || '[]');
+            
+            // Calculate Stats
+            let stats = { A: 0, B: 0, C: 0, D: 0, Hybrid: 0 };
+            db.forEach(entry => {
+                if(entry.persona === "Hybrid") stats.Hybrid++;
+                else stats[entry.persona]++;
+            });
+
+            document.getElementById('count-A').innerText = stats.A;
+            document.getElementById('count-B').innerText = stats.B;
+            document.getElementById('count-C').innerText = stats.C;
+            document.getElementById('count-D').innerText = stats.D;
+
+            // Render Chart
+            renderChart(stats);
+        }
+
+        function renderChart(stats) {
+            const ctx = document.getElementById('personaChart').getContext('2d');
+            if(chartInstance) { chartInstance.destroy(); }
+            
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['The Rock', 'The Voice', 'The Dream Maker', 'The Thinker', 'Hybrid'],
+                    datasets: [{
+                        label: 'จำนวนคน (Persona)',
+                        data: [stats.A, stats.B, stats.C, stats.D, stats.Hybrid],
+                        backgroundColor: [
+                            'rgba(34, 197, 94, 0.6)',  // Green
+                            'rgba(234, 179, 8, 0.6)',  // Yellow
+                            'rgba(107, 114, 128, 0.6)',// Gray
+                            'rgba(168, 85, 247, 0.6)', // Purple
+                            'rgba(99, 102, 241, 0.6)'  // Indigo
+                        ],
+                        borderColor: [
+                            'rgb(34, 197, 94)',
+                            'rgb(234, 179, 8)',
+                            'rgb(107, 114, 128)',
+                            'rgb(168, 85, 247)',
+                            'rgb(99, 102, 241)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+        }
+
+        function exportCSV() {
+            const db = JSON.parse(localStorage.getItem('personaQuizDB') || '[]');
+            if(db.length === 0) {
+                alert("ยังไม่มีข้อมูลให้ Export ครับ");
+                return;
+            }
+
+            // CSV Header
+            let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+            csvContent += "Date,Name,Result_Persona,Score_TheRock(A),Score_TheVoice(B),Score_TheDreamMaker(C),Score_TheThinker(D)\n";
+
+            // CSV Rows
+            db.forEach(row => {
+                const date = new Date(row.date).toLocaleString('th-TH');
+                const pName = row.persona === "Hybrid" ? "Hybrid" : personaData[row.persona].name;
+                const scores = `${row.scores.A},${row.scores.B},${row.scores.C},${row.scores.D}`;
+                csvContent += `"${date}","${row.name}","${pName}",${scores}\n`;
+            });
+
+            // Download trigger
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "persona_quiz_results.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function clearData() {
+            if(confirm("คุณแน่ใจหรือไม่ว่าต้องการลบข้อมูลทั้งหมด? ข้อมูลที่ลบแล้วจะไม่สามารถกู้คืนได้")) {
+                localStorage.removeItem('personaQuizDB');
+                showDashboard(); // Refresh
+            }
+        }
+
+        function resetApp() {
+            document.getElementById('username').value = "";
+            hideAll();
+            document.getElementById('screen-start').classList.remove('hidden');
+        }
+
+    </script>
+</body>
+</html>
